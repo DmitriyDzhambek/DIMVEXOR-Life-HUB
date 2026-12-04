@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import gameplayImage from '../assets/dimvexor-gameplay.png'
+import mastheadGameplayImage from '../assets/dimvexor-masthead-gameplay.png'
 import CommunityPanel from '../components/CommunityPanel.jsx'
 import DirectionsPanel from '../components/DirectionsPanel.jsx'
 import Footer from '../components/Footer.jsx'
@@ -117,8 +118,13 @@ function Home() {
 
   return (
     <div className="modern-home" id="top">
-      <Header />
-      <HomeNavigation />
+      <div
+        className="home-masthead"
+        style={{ '--home-masthead-image': `url("${mastheadGameplayImage}")` }}
+      >
+        <Header />
+        <HomeNavigation />
+      </div>
       <ProjectProfile tasks={dashboard.tasks} latestPost={latestPost} />
 
       <main className="home-dashboard">

@@ -15,6 +15,9 @@ function Header() {
           src={profileBanner}
           alt="DIMVEXOR LIFE — Дубай, майнинг, выживание и быт"
         />
+        <span className="brand-profile__sheen" aria-hidden="true" />
+        <span className="brand-profile__glint brand-profile__glint--upper" aria-hidden="true" />
+        <span className="brand-profile__glint brand-profile__glint--lower" aria-hidden="true" />
       </Link>
 
       <div className="diary-banner wood-frame">
