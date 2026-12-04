@@ -6,6 +6,7 @@ import ProjectCard from '../components/ProjectCard.jsx'
 import DirectionCard from '../components/directions/DirectionCard.jsx'
 import { directionStatuses } from '../data/solarFarmerDirections.js'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
+import { confirmTelegramAction } from '../lib/telegramWebApp.js'
 
 function Development() {
   const { content, updateContent, isEditing, removeMedia } = useBlogEditor()
@@ -52,8 +53,8 @@ function Development() {
     ])
   }
 
-  function deleteProject(project) {
-    if (!window.confirm(`Удалить проект «${project.title}»?`)) return
+  async function deleteProject(project) {
+    if (!(await confirmTelegramAction(`Удалить проект «${project.title}»?`))) return
 
     const nextProjects = projects.filter((item) => item.id !== project.id)
     if (!updateContent('projects', nextProjects)) return

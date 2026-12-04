@@ -69,7 +69,7 @@ function HomeNavigation() {
             placeholder="Указать канал"
           />
         )}
-        <Link className="home-navigation__contact" to="/ideas">
+        <Link className="home-navigation__contact" to="/contact">
           <span aria-hidden="true">✉</span> Связаться
         </Link>
       </div>

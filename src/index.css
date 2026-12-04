@@ -4,10 +4,21 @@
   box-sizing: border-box;
 }
 
+:root {
+  --tg-safe-top: 0px;
+  --tg-safe-bottom: 0px;
+  --tg-safe-left: 0px;
+  --tg-safe-right: 0px;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #e9d8bd;
   color: #382719;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-top));
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-bottom));
+  padding-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-left));
+  padding-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-right));
 }
 
 button {

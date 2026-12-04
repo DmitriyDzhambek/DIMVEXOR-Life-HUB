@@ -9,6 +9,7 @@ import { ideaCategories } from '../components/ideas/IdeaStatus.jsx'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { confirmTelegramAction } from '../lib/telegramWebApp.js'
 import {
   createRoadmapTaskFromIdea,
   deleteIdea,
@@ -221,7 +222,7 @@ function Ideas() {
   }
 
   async function handleDelete(idea) {
-    if (!window.confirm(`Удалить идею «${idea.title}» и её комментарии?`)) return
+    if (!(await confirmTelegramAction(`Удалить идею «${idea.title}» и её комментарии?`))) return
 
     setBusy(true)
     setActionError('')
@@ -236,7 +237,7 @@ function Ideas() {
   }
 
   async function handleCreateRoadmapTask(idea) {
-    if (!window.confirm(`Добавить идею «${idea.title}» в дорожную карту? Идея будет помечена как запланированная.`)) return
+    if (!(await confirmTelegramAction(`Добавить идею «${idea.title}» в дорожную карту? Идея будет помечена как запланированная.`))) return
 
     setBusy(true)
     setActionError('')

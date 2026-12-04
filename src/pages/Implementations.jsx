@@ -9,6 +9,7 @@ import ImplementationStatus from '../components/ImplementationStatus.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
+import { confirmTelegramAction } from '../lib/telegramWebApp.js'
 import { loadRoadmapData } from '../services/roadmapRepository.js'
 import {
   deleteImplementation,
@@ -309,7 +310,7 @@ function Implementations() {
   }
 
   async function handleDelete(record) {
-    if (!window.confirm(`Удалить запись «${record.title}»?`)) return
+    if (!(await confirmTelegramAction(`Удалить запись «${record.title}»?`))) return
 
     setBusy(true)
     setActionError('')

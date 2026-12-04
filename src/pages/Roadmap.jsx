@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DevelopmentShell from '../components/DevelopmentShell.jsx'
 import DirectionStatus from '../components/directions/DirectionStatus.jsx'
 import { isSupabaseConfigured, supabase, supabaseConfigError } from '../lib/supabaseClient.js'
+import { confirmTelegramAction } from '../lib/telegramWebApp.js'
 import {
   deleteRoadmapImages,
   deleteRoadmapPost,
@@ -533,7 +534,7 @@ function Roadmap() {
   }
 
   async function handleTaskDelete(task) {
-    if (!window.confirm(`Удалить задачу «${task.title}»?`)) return
+    if (!(await confirmTelegramAction(`Удалить задачу «${task.title}»?`))) return
 
     setBusy(true)
     setActionError('')
@@ -693,7 +694,7 @@ function Roadmap() {
   }
 
   async function handlePostDelete(post) {
-    if (!window.confirm(`Удалить публикацию «${post.title}»?`)) return
+    if (!(await confirmTelegramAction(`Удалить публикацию «${post.title}»?`))) return
 
     setBusy(true)
     setActionError('')
