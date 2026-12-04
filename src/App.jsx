@@ -1,0 +1,36 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BlogEditorProvider } from './context/BlogEditorContext.jsx'
+import Development from './pages/Development.jsx'
+import Home from './pages/Home.jsx'
+import ImplementationDetails from './pages/ImplementationDetails.jsx'
+import Implementations from './pages/Implementations.jsx'
+import Ideas from './pages/Ideas.jsx'
+import ProjectDetails from './pages/ProjectDetails.jsx'
+import Roadmap from './pages/Roadmap.jsx'
+import './App.css'
+import './styles/development.css'
+import './styles/editor.css'
+import './styles/roadmap.css'
+import './styles/implementations.css'
+import './styles/ideas.css'
+
+function App() {
+  return (
+    <BrowserRouter>
+      <BlogEditorProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/development" element={<Development />} />
+          <Route path="/development/:projectId" element={<ProjectDetails />} />
+          <Route path="/roadmap" element={<Roadmap />} />
+          <Route path="/implementation" element={<Implementations />} />
+          <Route path="/implementation/:implementationId" element={<ImplementationDetails />} />
+          <Route path="/ideas" element={<Ideas />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BlogEditorProvider>
+    </BrowserRouter>
+  )
+}
+
+export default App
