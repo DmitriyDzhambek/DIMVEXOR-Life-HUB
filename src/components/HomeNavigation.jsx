@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { getTelegramChannelUrl } from '../utils/socialLinks.js'
 import EditableText from './EditableText.jsx'
@@ -38,13 +38,6 @@ function HomeNavigation() {
         ))}
       </div>
       <div className="home-navigation__actions">
-        <span className="home-navigation__active">
-          <span className="home-status-indicator" aria-hidden="true">
-            <span className="home-status-indicator__ring" />
-            <span className="home-status-indicator__dot" />
-          </span>
-          Проект активен
-        </span>
         {telegramUrl ? (
           <a className="home-navigation__telegram" href={telegramUrl} target="_blank" rel="noreferrer" aria-label="Telegram">
             <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -69,9 +62,6 @@ function HomeNavigation() {
             placeholder="Указать канал"
           />
         )}
-        <Link className="home-navigation__contact" to="/contact">
-          <span aria-hidden="true">✉</span> Связаться
-        </Link>
       </div>
     </nav>
   )

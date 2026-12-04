@@ -1,0 +1,368 @@
+/*
+ * Компактная шапка DIMVEXOR LIFE.
+ * Принципы движения:
+ * 1. Ноль бесконечных циклов, кроме медленного «дыхания» статуса.
+ * 2. Единственная кривая — ease-out-quint: быстрый старт, мягкая посадка.
+ * 3. Появление со стаггером 70ms — элементы ложатся в руки по очереди.
+ * 4. При скролле шапка один раз «садится»: сжимается и уплотняется.
+ */
+
+:root {
+  --ease-job: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes site-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(1.4);
+  }
+}
+
+.site-bar {
+  position: sticky;
+  z-index: 15;
+  top: 0;
+  display: grid;
+  gap: 0;
+  padding-top: 2px;
+}
+
+/* Шапка и навигация склеены в один блок, чтобы при прокрутке
+   сквозь зазор не просвечивал контент. */
+
+.site-bar .site-header {
+  border-radius: 14px 14px 0 0;
+}
+
+.site-bar .home-navigation {
+  border-radius: 0 0 14px 14px;
+  border-top-color: rgba(214, 195, 170, 0.85);
+  box-shadow: 0 6px 18px rgba(42, 34, 24, 0.16);
+}
+
+/* Якорные переходы не прячутся под прилипающей панелью */
+
+main [id] {
+  scroll-margin-top: 132px;
+}
+
+.site-header {
+  position: relative;
+  padding: 11px 16px 13px;
+  border: 1px solid rgba(234, 216, 193, 0.9);
+  border-radius: 14px;
+  background: rgba(255, 251, 244, 0.84);
+  box-shadow: 0 4px 16px rgba(42, 34, 24, 0.12);
+  backdrop-filter: blur(14px) saturate(1.15);
+  transition:
+    padding 320ms var(--ease-job),
+    background 320ms var(--ease-job),
+    box-shadow 320ms var(--ease-job);
+}
+
+.site-header[data-scrolled='true'] {
+  padding: 6px 16px 8px;
+  background: rgba(255, 251, 244, 0.94);
+  box-shadow: 0 10px 28px rgba(42, 34, 24, 0.18);
+}
+
+.site-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* — Бренд — */
+
+.site-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-brand__logo {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border: 1px solid #d6bd94;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center 58%;
+  box-shadow: 0 2px 6px rgba(89, 55, 24, 0.18);
+  transition:
+    width 320ms var(--ease-job),
+    height 320ms var(--ease-job),
+    border-radius 320ms var(--ease-job),
+    transform 220ms var(--ease-job);
+}
+
+.site-brand:hover .site-brand__logo {
+  transform: translateY(-1px);
+}
+
+.site-header[data-scrolled='true'] .site-brand__logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.site-brand__copy {
+  display: grid;
+  min-width: 0;
+}
+
+.site-brand__name {
+  color: #2e1b0e;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 19px;
+  letter-spacing: 0.4px;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: font-size 320ms var(--ease-job);
+}
+
+.site-header[data-scrolled='true'] .site-brand__name {
+  font-size: 17px;
+}
+
+.site-brand__name-highlight {
+  background: linear-gradient(96deg, #0a93bd, #23c6e8 60%, #0a93bd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-brand__tagline {
+  overflow: hidden;
+  color: #8a6a45;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* — Правая часть — */
+
+.site-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-header__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid #eadcc9;
+  border-radius: 99px;
+  background: #fffaf2;
+  color: #4b463d;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.site-status-indicator {
+  display: grid;
+  width: 10px;
+  height: 10px;
+  place-items: center;
+}
+
+.site-status-indicator__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #23b26d;
+  box-shadow: 0 0 0 3px rgba(35, 178, 109, 0.18);
+  animation: site-breathe 2.8s ease-in-out infinite;
+}
+
+.site-header__contact {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid rgba(7, 133, 177, 0.35);
+  border-radius: 99px;
+  background: linear-gradient(#159fd6, #0879b8);
+  box-shadow: 0 2px 8px rgba(8, 121, 184, 0.35);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 220ms var(--ease-job),
+    box-shadow 220ms var(--ease-job),
+    filter 220ms var(--ease-job);
+}
+
+.site-header__contact:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(8, 121, 184, 0.42);
+  filter: brightness(1.05);
+}
+
+.site-header__contact:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(8, 121, 184, 0.3);
+}
+
+/* — Прогресс прочтения — */
+
+.site-progress-bar {
+  position: absolute;
+  right: 14px;
+  bottom: 3px;
+  left: 14px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(122, 88, 48, 0.14);
+}
+
+.site-progress-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0a93bd, #23c6e8);
+  box-shadow: 0 0 6px rgba(35, 198, 232, 0.55);
+  transition: width 140ms var(--ease-job);
+}
+
+/* — Появление: один жест, элементы ложатся по очереди — */
+
+.site-brand,
+.site-header__status,
+.site-header__contact {
+  animation: site-rise 520ms var(--ease-job) backwards;
+}
+
+.site-brand {
+  animation-delay: 0ms;
+}
+
+.site-header__status {
+  animation-delay: 80ms;
+}
+
+.site-header__contact {
+  animation-delay: 150ms;
+}
+
+/* — Кабинет владельца (скрытый раздел) — */
+
+.studio-page {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 14px 0 30px;
+  display: grid;
+  gap: 14px;
+}
+
+.studio-header {
+  padding: clamp(16px, 2.6vw, 28px);
+}
+
+.studio-header h1 {
+  margin: 8px 0 6px;
+  color: #35200f;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: clamp(28px, 3.6vw, 42px);
+  text-shadow: 1px 2px 0 #fff0c8;
+}
+
+.studio-header p {
+  color: #694b2d;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.studio-toolbar-panel {
+  padding: clamp(16px, 2.6vw, 28px);
+}
+
+.studio-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+}
+
+.studio-links a {
+  padding: 8px 14px;
+  border: 2px solid #93612d;
+  border-radius: 8px;
+  background: linear-gradient(#fff0cc, #e5c28a);
+  box-shadow: inset 0 0 0 1px #fff7de, 0 2px 0 #9c5e22;
+  color: #4d3016;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 220ms var(--ease-job), filter 220ms var(--ease-job);
+}
+
+.studio-links a:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+/* — Мобильные — */
+
+@media (max-width: 640px) {
+  .site-brand__tagline,
+  .site-header__status-text {
+    display: none;
+  }
+
+  .site-header__status {
+    padding: 8px;
+  }
+}
+
+/* — Уважение к usersetting пользователя — */
+
+@media (prefers-reduced-motion: reduce) {
+  .site-brand,
+  .site-header__status,
+  .site-header__contact,
+  .site-status-indicator__dot {
+    animation: none;
+  }
+
+  .site-header,
+  .site-brand__logo,
+  .site-brand__name,
+  .site-header__contact,
+  .site-progress-bar__fill,
+  .studio-links a {
+    transition: none;
+  }
+}

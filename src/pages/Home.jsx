@@ -3,6 +3,7 @@ import gameplayImage from '../assets/dimvexor-gameplay.png'
 import mastheadGameplayImage from '../assets/dimvexor-masthead-gameplay.png'
 import CommunityPanel from '../components/CommunityPanel.jsx'
 import DirectionsPanel from '../components/DirectionsPanel.jsx'
+import EditableText from '../components/EditableText.jsx'
 import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import HomeNavigation from '../components/HomeNavigation.jsx'
@@ -113,18 +114,36 @@ function Home() {
     .filter((post) => post.status === 'published')
     .sort((first, second) => (second.publishedAt || second.createdAt || '').localeCompare(first.publishedAt || first.createdAt || ''))[0] || null, [dashboard.posts])
 
-  const { content } = useBlogEditor()
+  const { content, updateContent } = useBlogEditor()
   const directions = content.directions || []
 
   return (
     <div className="modern-home" id="top">
+      <div className="site-bar">
+        <Header />
+        <HomeNavigation />
+      </div>
+
       <div
         className="home-masthead"
         style={{ '--home-masthead-image': `url("${mastheadGameplayImage}")` }}
       >
-        <Header />
-        <HomeNavigation />
+        <div className="home-masthead__caption">
+          <EditableText
+            as="h2"
+            value={content.header.diaryTitle}
+            onSave={(value) => updateContent('header.diaryTitle', value)}
+            label="Заголовок дневника"
+          />
+          <EditableText
+            as="p"
+            value={content.header.diarySubtitle}
+            onSave={(value) => updateContent('header.diarySubtitle', value)}
+            label="Подзаголовок дневника"
+          />
+        </div>
       </div>
+
       <ProjectProfile tasks={dashboard.tasks} latestPost={latestPost} />
 
       <main className="home-dashboard">

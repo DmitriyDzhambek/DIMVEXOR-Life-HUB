@@ -9,6 +9,7 @@ import Implementations from './pages/Implementations.jsx'
 import Ideas from './pages/Ideas.jsx'
 import ProjectDetails from './pages/ProjectDetails.jsx'
 import Roadmap from './pages/Roadmap.jsx'
+import Studio from './pages/Studio.jsx'
 import './App.css'
 import './styles/development.css'
 import './styles/editor.css'
@@ -33,6 +34,8 @@ function App() {
           <Route path="/implementation" element={<Implementations />} />
           <Route path="/implementation/:implementationId" element={<ImplementationDetails />} />
           <Route path="/ideas" element={<Ideas />} />
+          {/* Скрытый служебный раздел: нет ссылок в меню, закрыт в robots.txt */}
+          <Route path="/studio" element={<Studio />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BlogEditorProvider>

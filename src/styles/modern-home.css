@@ -11,11 +11,10 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: clamp(340px, 30vw, 420px);
-  align-content: space-between;
-  gap: 9px;
+  min-height: clamp(140px, 15vw, 210px);
+  align-content: end;
   overflow: hidden;
-  padding: 14px;
+  padding: 16px 18px;
   border: 1px solid rgba(111, 72, 35, 0.72);
   border-radius: 18px;
   background-image:
@@ -37,9 +36,33 @@
   pointer-events: none;
 }
 
-.home-masthead > .header {
-  margin: 0;
+.home-masthead__caption {
+  display: grid;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 248, 233, 0.82);
+  box-shadow: 0 3px 12px rgba(41, 28, 17, 0.22);
+  backdrop-filter: blur(6px);
 }
+
+.home-masthead__caption h2 {
+  color: #2e1b0e;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: clamp(19px, 2.2vw, 30px);
+  line-height: 1.1;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.home-masthead__caption p {
+  color: #4a2d17;
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-style: italic;
+  font-weight: 800;
+}
+
 
 .portal-page {
   min-height: 100vh;
@@ -1800,11 +1823,16 @@
   }
 
   .home-masthead {
-    min-height: clamp(340px, 70vw, 440px);
+    min-height: clamp(120px, 34vw, 180px);
     gap: 8px;
-    padding: 10px;
+    padding: 12px;
     background-position: center, center 54%;
   }
+
+  .home-masthead__caption {
+    padding: 7px 11px;
+  }
+
 
   .home-navigation__links {
     justify-content: flex-start;
@@ -1931,12 +1959,13 @@
   }
 
   .home-masthead {
-    min-height: clamp(330px, 92vw, 400px);
+    min-height: clamp(112px, 46vw, 150px);
     gap: 7px;
-    padding: 8px;
+    padding: 10px;
     border-radius: 14px;
     background-position: center, 53% center;
   }
+
 
   .modern-home .brand {
     height: 102px;
