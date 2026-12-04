@@ -1,4 +1,5 @@
 import { projects } from './projects.js'
+import { solarFarmerDirections } from './solarFarmerDirections.js'
 
 export const defaultSiteContent = {
   tabHome: '01. Главная',
@@ -10,9 +11,9 @@ export const defaultSiteContent = {
   header: {
     brand: 'DIMVEXOR',
     life: 'LIFE',
-    tagline: 'Дубай • Майннинг • Выживания • Быт',
+    tagline: 'SOLAR FARMER • История создания',
     diaryTitle: 'Дневник разработчика',
-    diarySubtitle: '— Следи за развитием мода вместе с нами!',
+    diarySubtitle: '— История разработки SOLAR FARMER',
   },
   navigation: [
     { href: '#miner', icon: '📖', title: 'Разработка', subtitle: 'Текущий этап', active: true },
@@ -30,6 +31,12 @@ export const defaultSiteContent = {
     subscribeLabel: 'Подписывайся на канал',
   },
   home: {
+    heroTitle: 'Создаём мир.',
+    heroSubtitle: 'Который становится реальностью.',
+    heroText: 'Разрабатываю SOLAR FARMER — технологический мод для Minecraft. Здесь собраны устройства, испытания и история создания.',
+    heroPrimaryLabel: 'Исследовать проект',
+    heroSecondaryLabel: 'Следить за разработкой',
+    heroImage: '',
     photoTitle: 'Фотографии проекта',
     photoPrompt: 'Добавьте фото проекта',
     photoHint: 'Перетащите изображения сюда или выберите файлы',
@@ -38,53 +45,21 @@ export const defaultSiteContent = {
     photos: [],
     minerCaption: 'Автономный цикл: добыча, возврат, зарядка, проверка и продолжение работы!',
     completedTitle: 'Что уже сделано?',
-    completedTasks: [
-      'Реализация базового цикла работы робота',
-      'Интеграция зарядной станции',
-      'Сортировка и хранение ресурсов',
-    ],
+    completedTasks: [],
     progressTitle: 'Сейчас в разработке',
-    progressTask: 'Автономные маршруты',
-    progressDetail: 'Умная логика движения',
-    progressValue: 70,
+    progressTask: '',
+    progressDetail: '',
+    progressValue: null,
+    updatesTitle: 'Что нового?',
     roadmapTitle: 'Планы на ближайшее время',
-    plans: [
-      {
-        icon: '📈',
-        title: 'Расширение возможностей Solar Miner',
-        detail: 'Умные маршруты и приоритеты',
-        status: 'В процессе',
-        active: true,
-      },
-      {
-        icon: '📦',
-        title: 'Новые модули и ресурсы',
-        detail: 'Промышленность и автоматизация',
-        status: 'Скоро',
-        active: false,
-      },
-      {
-        icon: '🏆',
-        title: 'Система достижений',
-        detail: 'Новые цели и награды',
-        status: 'Скоро',
-        active: false,
-      },
-      {
-        icon: '🌐',
-        title: 'Мультиплеерные функции',
-        detail: 'Совместные проекты',
-        status: 'Скоро',
-        active: false,
-      },
-    ],
+    plans: [],
     feedbackTitle: 'Ваше мнение важно!',
     feedbackText: 'Предлагайте идеи, делитесь пожеланиями и следите за обновлениями!',
   },
   development: {
     kicker: 'DIMVEXOR LIFE • DEV HUB',
     title: 'Разработка',
-    intro: 'Здесь собраны проекты, над которыми я работаю: идеи, процессы, достижения и будущие обновления.',
+    intro: 'Энциклопедия SOLAR FARMER: одиннадцать направлений, реальные статусы устройств, проверенные функции и планы развития.',
   },
   labels: {
     projectLink: 'Подробнее о проекте',
@@ -99,7 +74,8 @@ export const defaultSiteContent = {
     projectNotFound: 'Проект не найден',
   },
   projects,
+  directions: solarFarmerDirections,
   footer: {
-    text: 'Вместе создаём лучший мод!',
+    text: 'Вместе создаём SOLAR FARMER!',
   },
 }

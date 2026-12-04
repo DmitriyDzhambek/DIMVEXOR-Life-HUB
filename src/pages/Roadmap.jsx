@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DevelopmentShell from '../components/DevelopmentShell.jsx'
+import DirectionStatus from '../components/directions/DirectionStatus.jsx'
 import { isSupabaseConfigured, supabase, supabaseConfigError } from '../lib/supabaseClient.js'
 import {
   deleteRoadmapImages,
@@ -259,7 +260,7 @@ function ArticleContent({ post, tasks, media }) {
 function Roadmap() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { addMedia, media, removeMedia } = useBlogEditor()
+  const { addMedia, content, media, removeMedia } = useBlogEditor()
   const [roadmapData, setRoadmapData] = useState({ tasks: [], posts: [] })
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -437,6 +438,23 @@ function Roadmap() {
   const visiblePosts = posts
     .filter((post) => canEdit || post.status === 'published')
     .sort((first, second) => (second.publishedAt || second.createdAt).localeCompare(first.publishedAt || first.createdAt))
+  const catalogPlans = (content.directions || [])
+    .map((direction) => ({
+      direction,
+      items: (direction.devices || []).flatMap((device) => [
+        ...(['planned', 'in_progress', 'concept'].includes(device.status)
+          ? [{ id: device.id, title: device.title, status: device.status, summary: device.summary || '' }]
+          : []),
+        ...(device.plans || []).map((plan, index) => ({
+          id: `${device.id}-plan-${index}`,
+          deviceId: device.id,
+          title: plan,
+          status: 'planned',
+          summary: device.title,
+        })),
+      ]),
+    }))
+    .filter(({ items }) => items.length)
   async function handleSignIn(event) {
     event.preventDefault()
     if (!supabase) return
@@ -1021,6 +1039,44 @@ function Roadmap() {
             })}
           </section>
         )}
+
+        <section className="roadmap-catalog" aria-labelledby="roadmap-catalog-title">
+          <div className="roadmap-section-heading">
+            <div>
+              <span>ИЗ ЭНЦИКЛОПЕДИИ SOLAR FARMER</span>
+              <h2 id="roadmap-catalog-title">Планы направлений</h2>
+              <p>Будущие устройства и следующие шаги, указанные для каждого направления. Сроки и приоритеты не задаются без подтверждения.</p>
+            </div>
+            <Link className="roadmap-action" to="/development">Открыть энциклопедию</Link>
+          </div>
+          <div className="roadmap-catalog__grid">
+            {catalogPlans.map(({ direction, items }) => (
+              <article className="roadmap-catalog__direction wood-panel" key={direction.slug}>
+                <header>
+                  <span>{direction.number} · {direction.title}</span>
+                  <DirectionStatus status={direction.status} />
+                </header>
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.id}>
+                      <div>
+                        <strong>{item.title}</strong>
+                        {item.summary && <small>{item.summary}</small>}
+                      </div>
+                      <DirectionStatus status={item.status} />
+                      <Link
+                        to={`/development/direction/${direction.slug}#device-${encodeURIComponent(item.deviceId || item.id)}`}
+                        aria-label={`Подробнее: ${item.title}`}
+                      >
+                        →
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <section className="roadmap-publications" id="publications" aria-labelledby="roadmap-publications-title">
           <div className="roadmap-section-heading">

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { BlogEditorProvider } from './context/BlogEditorContext.jsx'
 import Development from './pages/Development.jsx'
+import DirectionDetails from './pages/DirectionDetails.jsx'
 import Home from './pages/Home.jsx'
 import ImplementationDetails from './pages/ImplementationDetails.jsx'
 import Implementations from './pages/Implementations.jsx'
@@ -13,6 +14,8 @@ import './styles/editor.css'
 import './styles/roadmap.css'
 import './styles/implementations.css'
 import './styles/ideas.css'
+import './styles/modern-home.css'
+import './styles/directions.css'
 
 function App() {
   return (
@@ -21,6 +24,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/development" element={<Development />} />
+          <Route path="/development/direction/:directionSlug" element={<DirectionDetails />} />
           <Route path="/development/:projectId" element={<ProjectDetails />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/implementation" element={<Implementations />} />

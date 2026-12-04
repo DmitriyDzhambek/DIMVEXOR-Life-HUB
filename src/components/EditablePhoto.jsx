@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 
 function EditablePhoto({ id, alt, label = 'фото', onChange, emptyLabel = 'Добавить изображение', className = '' }) {
-  const { isEditing, media, mediaReady, addMedia, removeMedia } = useBlogEditor()
+  const { isEditing, media, mediaReady, addSiteMedia, removeSiteMedia } = useBlogEditor()
   const inputRef = useRef(null)
   const [saving, setSaving] = useState(false)
   const image = id ? media[id] : null
@@ -13,19 +13,19 @@ function EditablePhoto({ id, alt, label = 'фото', onChange, emptyLabel = 'Д
     if (!file) return
 
     setSaving(true)
-    const newId = await addMedia(file).catch(() => null)
+    const newId = await addSiteMedia(file).catch(() => null)
     if (newId) {
       if (onChange(newId) === false) {
-        await removeMedia(newId)
+        await removeSiteMedia(newId)
       } else if (id) {
-        await removeMedia(id)
+        await removeSiteMedia(id)
       }
     }
     setSaving(false)
   }
 
   async function handleRemove() {
-    if (onChange(null) !== false && id) await removeMedia(id)
+    if (onChange(null) !== false && id) await removeSiteMedia(id)
   }
 
   return (
@@ -44,6 +44,7 @@ function EditablePhoto({ id, alt, label = 'фото', onChange, emptyLabel = 'Д
             ref={inputRef}
             className="photo-file-input"
             type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             onChange={handleSelection}
             aria-label={`Выбрать ${label}`}
           />

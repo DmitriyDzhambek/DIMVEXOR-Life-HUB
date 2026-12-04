@@ -1,0 +1,59 @@
+.hero-section {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+    url('../assets/robot-bg.jpg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #fff;
+  isolation: isolate;
+  text-align: center;
+}
+
+.hero-section__title {
+  width: min(100%, 1100px);
+  margin: 0;
+  font-size: clamp(2.25rem, 7vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.8),
+    0 0 22px rgba(0, 217, 255, 0.8),
+    0 0 48px rgba(0, 153, 255, 0.65);
+}
+
+.hero-section__cursor {
+  display: inline-block;
+  margin-left: 0.08em;
+  animation: hero-section-cursor-blink 0.9s steps(2, start) infinite;
+}
+
+@keyframes hero-section-cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-section {
+    padding: 1.25rem;
+  }
+
+  .hero-section__title {
+    font-size: clamp(2rem, 10vw, 3.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-section__cursor {
+    animation: none;
+  }
+}

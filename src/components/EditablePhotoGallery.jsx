@@ -8,8 +8,9 @@ function EditablePhotoGallery({
   label = 'Фотографии проекта',
   emptyText = 'Фотографии появятся здесь.',
   onEmptyTextChange,
+  onChangeAndWait,
 }) {
-  const { isEditing, media, mediaReady, addMedia, removeMedia } = useBlogEditor()
+  const { isEditing, media, mediaReady, addSiteMedia, removeSiteMedia } = useBlogEditor()
   const inputRef = useRef(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -24,14 +25,16 @@ function EditablePhotoGallery({
     const added = []
 
     try {
-      for (const file of files) added.push(await addMedia(file))
-      const saved = onChange([...ids, ...added])
+      for (const file of files) added.push(await addSiteMedia(file))
+      const saved = onChangeAndWait
+        ? await onChangeAndWait([...ids, ...added])
+        : onChange([...ids, ...added])
       if (saved === false) {
-        await Promise.all(added.map(removeMedia))
+        await Promise.all(added.map(removeSiteMedia))
         setError('Не удалось сохранить список фотографий.')
       }
     } catch (uploadError) {
-      await Promise.all(added.map(removeMedia))
+      await Promise.all(added.map(removeSiteMedia))
       setError(uploadError.message || 'Не удалось добавить фотографию.')
     } finally {
       setBusy(false)
@@ -39,8 +42,20 @@ function EditablePhotoGallery({
   }
 
   async function handleRemove(id) {
+    setError('')
     const nextIds = ids.filter((item) => item !== id)
-    if (onChange(nextIds) !== false) await removeMedia(id)
+    try {
+      const saved = onChangeAndWait
+        ? await onChangeAndWait(nextIds)
+        : onChange(nextIds)
+      if (saved === false) {
+        setError('Не удалось сохранить удаление фотографии.')
+        return
+      }
+      if (!(await removeSiteMedia(id))) setError('Фото убрано из списка, но файл не удалось удалить.')
+    } catch (removeError) {
+      setError(`Не удалось сохранить удаление фотографии: ${removeError.message}`)
+    }
   }
 
   return (
@@ -88,6 +103,7 @@ function EditablePhotoGallery({
             ref={inputRef}
             className="photo-file-input"
             type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             multiple
             onChange={handleFiles}
             aria-label={`Выбрать ${label.toLowerCase()}`}

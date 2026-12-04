@@ -4,11 +4,12 @@ import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 function EditableNumber({ value, onSave, min = 0, max = 100, className = '', label = 'Изменить значение' }) {
   const { isEditing } = useBlogEditor()
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState(String(value))
+  const [draft, setDraft] = useState(value == null ? '' : String(value))
 
   function save() {
     const parsed = Number(draft)
-    if (Number.isFinite(parsed) && onSave(Math.min(max, Math.max(min, parsed))) === false) return
+    if (!draft.trim() || !Number.isFinite(parsed)) return
+    if (onSave(Math.min(max, Math.max(min, parsed))) === false) return
     setEditing(false)
   }
 
@@ -19,18 +20,18 @@ function EditableNumber({ value, onSave, min = 0, max = 100, className = '', lab
         tabIndex={isEditing ? 0 : undefined}
         onKeyDown={(event) => {
           if (isEditing && (event.key === 'Enter' || event.key === ' ')) {
-            setDraft(String(value))
+            setDraft(value == null ? '' : String(value))
             setEditing(true)
           }
         }}
         onClick={() => {
           if (!isEditing) return
-          setDraft(String(value))
+          setDraft(value == null ? '' : String(value))
           setEditing(true)
         }}
         title={isEditing ? 'Нажмите, чтобы изменить число' : undefined}
       >
-        {value}
+        {value ?? '—'}
       </span>
     )
   }
@@ -50,7 +51,7 @@ function EditableNumber({ value, onSave, min = 0, max = 100, className = '', lab
         event.stopPropagation()
         if (event.key === 'Enter') event.currentTarget.blur()
         if (event.key === 'Escape') {
-          setDraft(String(value))
+          setDraft(value == null ? '' : String(value))
           setEditing(false)
         }
       }}

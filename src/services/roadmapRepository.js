@@ -179,6 +179,14 @@ export async function isRoadmapAdmin(userId) {
 }
 
 export async function uploadRoadmapImage(file, userId) {
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
+  if (!allowedTypes.has(file.type)) {
+    throw new Error('Поддерживаются изображения JPEG, PNG, WEBP, GIF и AVIF.')
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('Размер изображения не должен превышать 10 МБ.')
+  }
+
   const client = requireSupabase()
   const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'image'
   const imagePath = `${userId}/${crypto.randomUUID()}.${extension}`

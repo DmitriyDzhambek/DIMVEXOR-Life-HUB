@@ -1,184 +1,131 @@
 import { useRef, useState } from 'react'
-import EditableText from './EditableText.jsx'
+import { Link } from 'react-router-dom'
+import gameplayImage from '../assets/dimvexor-gameplay.png'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
+import useScrollReveal from '../hooks/useScrollReveal.js'
+import EditableText from './EditableText.jsx'
 
 function SolarMiner() {
-  const { content, updateContent, media, mediaReady, isEditing, addMedia, removeMedia } = useBlogEditor()
-  const [isDragging, setIsDragging] = useState(false)
-  const [uploadError, setUploadError] = useState('')
-  const inputRef = useRef(null)
-  const pickerMode = useRef('add')
-  const photos = content.home.photos
+  const {
+    content,
+    updateContent,
+    updateContentAndWait,
+    media,
+    isEditing,
+    access,
+    addSiteMedia,
+    removeSiteMedia,
+  } = useBlogEditor()
+  const [imageBusy, setImageBusy] = useState(false)
+  const [imageError, setImageError] = useState('')
+  const imageInput = useRef(null)
+  const revealRef = useScrollReveal()
+  const heroImage = media[content.home.heroImage]?.url || gameplayImage
+  const canEditHero = access.localMode || isEditing
+  const heroTitle = content.home.heroTitle || 'Создаём мир.'
+  const heroSubtitle = content.home.heroSubtitle || 'Который становится реальностью.'
+  const heroText = content.home.heroText || 'Следи за развитием DIMVEXOR LIFE, открывай новые возможности и наблюдай за созданием проекта.'
+  const primaryLabel = content.home.heroPrimaryLabel || 'Исследовать проект'
+  const secondaryLabel = content.home.heroSecondaryLabel || 'Следить за разработкой'
 
-  async function addFiles(fileList, replace = false) {
-    const files = Array.from(fileList)
-    if (!files.length) return
+  async function handleImageChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
 
-    setUploadError('')
-    const addedIds = []
-
+    setImageBusy(true)
+    setImageError('')
+    let uploadedId = ''
     try {
-      for (const file of files) addedIds.push(await addMedia(file))
-
-      const nextPhotos = replace ? addedIds : [...photos, ...addedIds]
-      if (!updateContent(['home', 'photos'], nextPhotos)) {
-        await Promise.all(addedIds.map(removeMedia))
-        setUploadError('Не удалось сохранить список фотографий.')
+      uploadedId = await addSiteMedia(file)
+      if (!(await updateContentAndWait('home.heroImage', uploadedId))) {
+        await removeSiteMedia(uploadedId)
+        setImageError('Не удалось сохранить обложку.')
         return
       }
-
-      if (replace) await Promise.all(photos.map(removeMedia))
+      if (content.home.heroImage) await removeSiteMedia(content.home.heroImage)
     } catch (error) {
-      await Promise.all(addedIds.map(removeMedia))
-      setUploadError(error.message || 'Не удалось добавить выбранные фотографии.')
+      setImageError(
+        uploadedId
+          ? `Изображение загружено, но его сохранение не подтверждено: ${error.message}`
+          : error.message || 'Не удалось загрузить обложку.',
+      )
+    } finally {
+      setImageBusy(false)
     }
   }
 
-  function handleInputChange(event) {
-    void addFiles(event.target.files, pickerMode.current === 'replace')
-    pickerMode.current = 'add'
-    event.target.value = ''
-  }
-
-  function openPicker(mode = 'add') {
-    pickerMode.current = mode
-    inputRef.current?.click()
-  }
-
-  function handleDrop(event) {
-    event.preventDefault()
-    setIsDragging(false)
-    void addFiles(event.dataTransfer.files)
-  }
-
-  async function removePhoto(id) {
-    const nextPhotos = photos.filter((photoId) => photoId !== id)
-    if (updateContent(['home', 'photos'], nextPhotos)) await removeMedia(id)
-  }
-
   return (
-    <section className="miner-panel" id="miner" aria-labelledby="miner-title">
-      <h2 className="panel-title" id="miner-title">
-        <EditableText
-          value={content.home.photoTitle}
-          onSave={(value) => updateContent('home.photoTitle', value)}
-          label="Заголовок фотогалереи"
-        />
-      </h2>
-
-      <div
-        className={`photo-workspace${isDragging ? ' is-dragging' : ''}${photos.length ? ' has-photos' : ''}`}
-        onDragEnter={(event) => {
-          event.preventDefault()
-          setIsDragging(true)
-        }}
-        onDragOver={(event) => event.preventDefault()}
-        onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setIsDragging(false)
-        }}
-        onDrop={handleDrop}
-      >
-        <input
-          ref={inputRef}
-          className="photo-input"
-          type="file"
-          multiple
-          onChange={handleInputChange}
-          aria-label="Добавить фото к этапу Solar Miner"
-        />
-
-        {photos.length === 0 ? (
-          <div className="photo-empty-state">
-            <svg className="photo-camera-icon" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M8 19h12l5-7h14l5 7h12a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V23a4 4 0 0 1 4-4Z" />
-              <circle cx="32" cy="35" r="12" />
-              <circle cx="32" cy="35" r="6" />
-              <path d="M48 27h5" />
-            </svg>
-            <EditableText
-              as="strong"
-              value={content.home.photoPrompt}
-              onSave={(value) => updateContent('home.photoPrompt', value)}
-              label="Подсказка для пустой галереи"
-            />
-            <EditableText
-              as="span"
-              value={content.home.photoHint}
-              onSave={(value) => updateContent('home.photoHint', value)}
-              label="Инструкция загрузки фото"
-            />
-            <button
-              className="photo-add-button"
-              type="button"
-              onClick={() => {
-                if (!isEditing) openPicker()
-              }}
-            >
-              <EditableText
-                as="span"
-                value={content.home.photoButton}
-                onSave={(value) => updateContent('home.photoButton', value)}
-                label="Текст кнопки выбора фото"
-              />
-            </button>
-            <EditableText
-              as="small"
-              value={content.home.photoStorageNote}
-              onSave={(value) => updateContent('home.photoStorageNote', value)}
-              label="Примечание о хранении фотографий"
-            />
-          </div>
-        ) : (
-          <div className="photo-gallery">
-            {!mediaReady && <p>Загрузка сохранённых фотографий…</p>}
-            {photos.map((id) => {
-              const photo = media[id]
-
-              return (
-                <figure className="photo-card" key={id}>
-                  {photo ? (
-                    <img src={photo.url} alt={photo.name} />
-                  ) : (
-                    <div className="editable-photo__empty">
-                      {mediaReady ? 'Фото не найдено' : 'Загрузка фото…'}
-                    </div>
-                  )}
-                  <figcaption title={photo?.name}>{photo?.name || 'Фото проекта'}</figcaption>
-                  <button
-                    type="button"
-                    className="photo-remove-button"
-                    onClick={() => void removePhoto(id)}
-                    aria-label={`Удалить фото ${photo?.name || 'проекта'}`}
-                  >
-                    ×
-                  </button>
-                </figure>
-              )
-            })}
-            <div className="photo-gallery-actions">
-              <button className="photo-add-button photo-add-more" type="button" onClick={() => openPicker()}>
-                + Добавить фото
-              </button>
-              <button className="photo-add-button photo-replace-all" type="button" onClick={() => openPicker('replace')}>
-                Заменить все фото
-              </button>
-            </div>
-          </div>
-        )}
-
-        {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
-      </div>
-
-      <div className="miner-caption">
-        <span className="caption-gear" aria-hidden="true">⚙</span>
+    <section ref={revealRef} className="home-hero reveal-on-scroll" aria-labelledby="home-hero-title">
+      <img
+        className="home-hero__image"
+        src={heroImage}
+        alt="Оригинальный игровой мир DIMVEXOR LIFE в Minecraft"
+        fetchPriority="high"
+        decoding="async"
+      />
+      <div className="home-hero__shade" />
+      <div className="home-hero__content">
+        <span className="home-hero__eyebrow">DIMVEXOR LIFE • SOLAR FARMER</span>
+        <h1 id="home-hero-title">
+          <EditableText
+            as="span"
+            value={heroTitle}
+            onSave={(value) => updateContent('home.heroTitle', value)}
+            label="Главный заголовок"
+          />
+          <EditableText
+            as="span"
+            className="home-hero__highlight"
+            value={heroSubtitle}
+            onSave={(value) => updateContent('home.heroSubtitle', value)}
+            label="Вторая строка главного заголовка"
+          />
+        </h1>
         <EditableText
           as="p"
-          value={content.home.minerCaption}
-          onSave={(value) => updateContent('home.minerCaption', value)}
-          label="Подпись о цикле работы"
+          className="home-hero__description"
+          value={heroText}
+          onSave={(value) => updateContent('home.heroText', value)}
+          label="Описание главного блока"
           multiline
         />
+        <div className="home-hero__actions">
+          <Link className="home-button home-button--primary" to="/development">
+            <span aria-hidden="true">🚀</span>
+            <EditableText
+              value={primaryLabel}
+              onSave={(value) => updateContent('home.heroPrimaryLabel', value)}
+              label="Текст основной кнопки"
+            />
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="home-button home-button--dark" to="/roadmap">
+            <span aria-hidden="true">🔔</span>
+            <EditableText
+              value={secondaryLabel}
+              onSave={(value) => updateContent('home.heroSecondaryLabel', value)}
+              label="Текст второй кнопки"
+            />
+          </Link>
+        </div>
       </div>
+      {canEditHero && (
+        <div className="home-hero__edit">
+          <input
+            ref={imageInput}
+            className="photo-file-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            onChange={(event) => void handleImageChange(event)}
+            aria-label="Загрузить обложку главной страницы"
+          />
+          <button type="button" disabled={imageBusy} onClick={() => imageInput.current?.click()}>
+            {imageBusy ? 'Сохраняем…' : 'Изменить обложку'}
+          </button>
+          {imageError && <p role="alert">{imageError}</p>}
+        </div>
+      )}
     </section>
   )
 }

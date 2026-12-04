@@ -708,3 +708,42 @@
     justify-content: center;
   }
 }
+.implementation-catalog {
+  margin-bottom: 26px;
+}
+
+.implementation-catalog .implementation-section-heading {
+  margin-top: 20px;
+}
+
+.implementation-catalog__note {
+  color: #806b50;
+  font-size: 11px;
+  text-align: right;
+}
+
+.implementation-status.is-catalog {
+  border-color: #b6dce5;
+  background: #e8f6f8;
+  color: #16748a;
+}
+
+.implementation-catalog-card__cover {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 25%, #f8e6bf, transparent 38%),
+    linear-gradient(135deg, #f8edda, #e6d3b6);
+  color: #1689aa;
+}
+
+.implementation-catalog-card__cover span {
+  font-size: 52px;
+  filter: drop-shadow(0 3px 4px rgba(75, 52, 29, 0.18));
+}
+
+@media (max-width: 600px) {
+  .implementation-catalog__note {
+    text-align: left;
+  }
+}

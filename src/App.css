@@ -75,6 +75,31 @@
   text-decoration: none;
 }
 
+.brand--profile {
+  position: relative;
+  gap: 0;
+  height: 132px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #d6bd94;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(89, 55, 24, 0.13);
+}
+
+.brand--profile::after {
+  display: none;
+}
+
+.brand__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
+  object-position: center 58%;
+}
+
 .brand::after,
 .diary-banner::after,
 .footer::after {
@@ -479,6 +504,27 @@
   line-height: 1.35;
 }
 
+.photo-storage-status {
+  margin: 8px 0 0;
+  color: #705338;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.photo-storage-status.is-saved {
+  color: #236b3c;
+}
+
+.photo-storage-status.is-error {
+  color: #9c2d20;
+}
+
+.photo-storage-status.is-not-initialized {
+  color: #8a5700;
+}
+
 .photo-add-button {
   display: inline-flex;
   min-height: 36px;
@@ -498,6 +544,12 @@
 
 .photo-add-button:hover {
   filter: brightness(1.08);
+}
+
+.photo-add-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  opacity: 0.7;
 }
 
 .photo-add-button:active,
@@ -1074,6 +1126,10 @@
     grid-template-rows: 120px 100px;
   }
 
+  .brand--profile {
+    height: 120px;
+  }
+
   .main-layout {
     grid-template-columns: 195px minmax(0, 1fr);
     grid-template-rows: minmax(520px, auto) auto;
@@ -1114,6 +1170,10 @@
   .brand {
     justify-content: center;
     padding: 4px 8px;
+  }
+
+  .brand--profile {
+    height: 96px;
   }
 
   .diver-mark {

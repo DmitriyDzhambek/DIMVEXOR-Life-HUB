@@ -5,6 +5,7 @@ import ImplementationAccessPanel from '../components/ImplementationAccessPanel.j
 import ImplementationCard from '../components/ImplementationCard.jsx'
 import ImplementationFilters from '../components/ImplementationFilters.jsx'
 import ImplementationForm from '../components/ImplementationForm.jsx'
+import ImplementationStatus from '../components/ImplementationStatus.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
@@ -46,6 +47,39 @@ function emptyDraft(projects, taskIds = []) {
   }
 }
 
+function CatalogResultCard({ direction, device }) {
+  const status = device.status === 'completed' ? 'completed' : 'partial'
+
+  return (
+    <article className="implementation-card wood-panel">
+      <div className="implementation-card__cover implementation-catalog-card__cover" aria-hidden="true">
+        <span>{direction.icon || '⚒'}</span>
+      </div>
+      <div className="implementation-card__body">
+        <div className="implementation-card__meta">
+          <span className="implementation-status is-catalog">Из энциклопедии</span>
+          <ImplementationStatus status={status} />
+        </div>
+        <p className="implementation-card__project">{direction.title}</p>
+        <h2>{device.title}</h2>
+        <p className="implementation-card__summary">{device.summary}</p>
+        {device.features.length > 0 && (
+          <ul className="implementation-card__features">
+            {device.features.slice(0, 4).map((feature, index) => (
+              <li key={`${feature}-${index}`}>{feature}</li>
+            ))}
+          </ul>
+        )}
+        <div className="implementation-card__footer">
+          <Link className="roadmap-action roadmap-action--primary" to={`/development/direction/${direction.slug}`}>
+            История и подробности
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 function Implementations() {
   const { content, isEditing, setIsEditing, addMedia, media, removeMedia } = useBlogEditor()
   const access = useImplementationAccess()
@@ -67,6 +101,13 @@ function Implementations() {
 
   const canEdit = access.localMode ? isEditing : access.isAdmin
   const projects = content.projects || []
+  const catalogResults = useMemo(() => {
+    const journalTitles = new Set(records.map((record) => record.title.trim().toLocaleLowerCase('ru')))
+    return (content.directions || []).flatMap((direction) => (direction.devices || [])
+      .filter((device) => ['completed', 'partial', 'verified'].includes(device.status))
+      .filter((device) => !journalTitles.has(device.title.trim().toLocaleLowerCase('ru')))
+      .map((device) => ({ direction, device })))
+  }, [content.directions, records])
 
   useEffect(() => {
     if (!access.authReady) return undefined
@@ -353,6 +394,23 @@ function Implementations() {
             </button>
           )}
         </div>
+
+        {catalogResults.length > 0 && (
+          <section className="implementation-catalog" aria-labelledby="implementation-catalog-title">
+            <div className="implementation-section-heading">
+              <div>
+                <span>ФАКТЫ ИЗ ЭНЦИКЛОПЕДИИ</span>
+                <h2 id="implementation-catalog-title">Реализовано и проверено</h2>
+              </div>
+              <span className="implementation-catalog__note">Статусы основаны на данных направлений проекта</span>
+            </div>
+            <div className="implementation-grid">
+              {catalogResults.map(({ direction, device }) => (
+                <CatalogResultCard key={`${direction.slug}-${device.id}`} direction={direction} device={device} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <ImplementationFilters
           query={query}

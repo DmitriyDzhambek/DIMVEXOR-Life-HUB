@@ -1,106 +1,71 @@
-import EditableText from './EditableText.jsx'
+import { Link } from 'react-router-dom'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
+import { directionStatuses } from '../data/solarFarmerDirections.js'
+import useScrollReveal from '../hooks/useScrollReveal.js'
 
-function Roadmap() {
-  const { content, updateContent, isEditing } = useBlogEditor()
-  const currentPlans = content.home.plans
+function Roadmap({ tasks = [], directions = [], loading = false, error = '' }) {
+  const { content } = useBlogEditor()
+  const revealRef = useScrollReveal()
+  const roadmapItems = tasks
+    .filter((task) => task.status === 'planned' || task.status === 'in_progress')
+    .sort((first, second) => Number(second.status === 'in_progress') - Number(first.status === 'in_progress'))
+    .slice(0, 4)
+  const directionItems = roadmapItems.length ? [] : directions
+    .flatMap((direction) => (direction.devices || [])
+      .filter((device) => device.status === 'planned' || device.status === 'in_progress')
+      .map((device) => ({ ...device, direction })))
+    .slice(0, 4)
+  const items = roadmapItems.length ? roadmapItems : directionItems
+
+  function getStatusLabel(status) {
+    if (status === 'in_progress') return 'В процессе'
+    if (status === 'planned') return 'Скоро'
+    return directionStatuses[status] || 'Статус не указан'
+  }
 
   return (
-    <aside className="right-column">
-      <section className={`wood-panel roadmap-panel${isEditing ? ' is-editing' : ''}`} id="plans" aria-labelledby="plans-title">
-        <h2 className="panel-title roadmap-title" id="plans-title">
-          <span aria-hidden="true">🗓️</span>
-          <EditableText
-            value={content.home.roadmapTitle}
-            onSave={(value) => updateContent('home.roadmapTitle', value)}
-            label="Заголовок планов"
-          />
+    <section ref={revealRef} className="home-plans-panel home-panel reveal-on-scroll" id="plans" aria-labelledby="plans-title">
+      <header className="home-panel__heading">
+        <h2 id="plans-title">
+          <span className="home-panel__icon" aria-hidden="true">▦</span>
+          <span>{content.home.roadmapTitle || 'Планы на ближайшее время'}</span>
         </h2>
-        <ol className="roadmap-list">
-          {currentPlans.map((plan, index) => (
-            <li className={`roadmap-item${plan.active ? ' is-active' : ''}`} key={plan.title}>
-              <span className={`timeline-node${plan.active ? ' is-active' : ''}`} aria-hidden="true" />
-              <span className={`roadmap-icon roadmap-icon-${index}`} aria-hidden="true">{plan.icon}</span>
-              <span className="roadmap-copy">
-                <EditableText
-                  as="strong"
-                  value={plan.title}
-                  onSave={(value) => updateContent(['home', 'plans', index, 'title'], value)}
-                  label="Название плана"
-                />
-                <EditableText
-                  as="small"
-                  value={plan.detail}
-                  onSave={(value) => updateContent(['home', 'plans', index, 'detail'], value)}
-                  label="Описание плана"
-                />
-                {isEditing && (
-                  <button
-                    className="editor-action editor-action--danger roadmap-remove"
-                    type="button"
-                    aria-label={`Удалить план ${plan.title}`}
-                    onClick={() => updateContent('home.plans', currentPlans.filter((_, planIndex) => planIndex !== index))}
-                  >
-                    Удалить план
-                  </button>
-                )}
-              </span>
-              <EditableText
-                as="span"
-                className={`roadmap-status${plan.active ? ' is-active' : ''}`}
-                value={plan.status}
-                onSave={(value) => updateContent(['home', 'plans', index, 'status'], value)}
-                label="Статус плана"
-              />
-            </li>
-          ))}
-        </ol>
-        {isEditing && (
-          <button
-            className="editor-action"
-            type="button"
-            onClick={() => updateContent('home.plans', [
-              ...currentPlans,
-              { icon: '✨', title: 'Новый план', detail: 'Добавьте описание', status: 'Скоро', active: false },
-            ])}
-          >
-            + Добавить план
-          </button>
-        )}
-      </section>
+        <Link to="/roadmap">Все планы <span aria-hidden="true">→</span></Link>
+      </header>
 
-      <section className="wood-panel feedback-panel" id="feedback" aria-labelledby="feedback-title">
-        <span className="feedback-rocket" aria-hidden="true">🚀</span>
-        <div className="feedback-copy">
-          <EditableText
-            as="h2"
-            value={content.home.feedbackTitle}
-            onSave={(value) => updateContent('home.feedbackTitle', value)}
-            label="Заголовок блока обратной связи"
-          />
-          <EditableText
-            as="p"
-            value={content.home.feedbackText}
-            onSave={(value) => updateContent('home.feedbackText', value)}
-            label="Описание блока обратной связи"
-            multiline
-          />
-        </div>
-        <a className="subscribe-button" href={content.telegram.url} target="_blank" rel="noreferrer">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="22" fill="#168bc7" />
-            <path d="m10 23 25-10-6 25-8-7-5 5 1-9z" fill="#fff" />
-            <path d="m17 27 13-10-9 14" fill="none" stroke="#c6f0ff" strokeWidth="1.5" />
-          </svg>
-          <EditableText
-            as="span"
-            value={content.telegram.subscribeLabel}
-            onSave={(value) => updateContent('telegram.subscribeLabel', value)}
-            label="Текст кнопки Telegram"
-          />
-        </a>
-      </section>
-    </aside>
+      <ol className="home-plans-list">
+        {loading && !items.length && (
+          <li className="home-plans-empty" role="status">Загружаем направления и задачи…</li>
+        )}
+        {!loading && !items.length && (
+          <li className="home-plans-empty">
+            <span aria-hidden="true">⌁</span>
+            <p>Планы проекта появятся здесь.</p>
+          </li>
+        )}
+        {items.map((item, index) => {
+          const title = item.title
+          const detail = item.description || item.summary || item.direction?.title || ''
+          const status = item.status
+          return (
+            <li className={`home-plan${status === 'in_progress' ? ' is-active' : ''}`} key={item.id}>
+              <span className={`home-plan__visual home-plan__visual--${index % 4}`} aria-hidden="true">
+                {item.direction?.icon || ['☀', '⚡', '⚒', '✦'][index % 4]}
+              </span>
+              <div className="home-plan__copy">
+                <strong>{title}</strong>
+                <small>{detail}</small>
+              </div>
+              <span className={`home-plan__status${status === 'in_progress' ? ' is-active' : ''}`}>
+                {getStatusLabel(status)}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+      {error && <p className="home-inline-error" role="alert">Не удалось загрузить задачи дорожной карты: {error}</p>}
+      <Link className="home-roadmap-manage" to="/roadmap">Открыть задачи и публикации</Link>
+    </section>
   )
 }
 
