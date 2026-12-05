@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx'
 import ImplementationDetails from './pages/ImplementationDetails.jsx'
 import Implementations from './pages/Implementations.jsx'
 import Ideas from './pages/Ideas.jsx'
+import OwnerLogin from './pages/OwnerLogin.jsx'
 import ProjectDetails from './pages/ProjectDetails.jsx'
 import Roadmap from './pages/Roadmap.jsx'
 import Studio from './pages/Studio.jsx'
@@ -44,6 +45,7 @@ function App() {
           <Route path="/implementation/:implementationId" element={<ImplementationDetails />} />
           <Route path="/ideas" element={<Ideas />} />
           {/* Скрытый служебный раздел: нет ссылок в меню, закрыт в robots.txt */}
+          <Route path="/owner" element={<OwnerLogin />} />
           <Route path="/studio" element={<Studio />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

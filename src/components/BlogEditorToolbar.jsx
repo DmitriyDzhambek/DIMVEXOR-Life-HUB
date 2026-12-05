@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
+import { supabase } from '../lib/supabaseClient.js'
+import { signInWithYandex } from '../lib/yandexAuth.js'
 
 function BlogEditorToolbar() {
   const {
@@ -32,6 +34,16 @@ function BlogEditorToolbar() {
     try {
       await access.signIn(email.trim(), password)
       setPassword('')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleYandex() {
+    setBusy(true)
+    try {
+      const result = await signInWithYandex(supabase)
+      if (result.error) access.setAuthError(result.error)
     } finally {
       setBusy(false)
     }
@@ -185,36 +197,52 @@ function BlogEditorToolbar() {
               </button>
             </div>
           ) : (
-            <form className="blog-editor-toolbar__login" onSubmit={signIn}>
+            <div className="blog-editor-toolbar__login">
               <p>
-                Войдите с учётной записью Supabase, которой назначены права владельца. Если её ещё нет,
-                создайте пользователя в Authentication → Users, примените миграции проекта и добавьте его UUID
-                в <code>public.roadmap_admins</code>.
+                Вход только для владельца. Права выдаёт база: аккаунт должен быть
+                в <code>public.roadmap_admins</code>. Читателям вход не нужен.
               </p>
-              <label>
-                Email
-                <input
-                  type="email"
-                  autoComplete="username"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </label>
-              <label>
-                Пароль
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </label>
-              <button className="blog-editor-toolbar__action blog-editor-toolbar__action--primary" type="submit" disabled={isBusy}>
-                {isBusy ? 'Входим…' : 'Войти в кабинет'}
+              <button
+                className="owner-yandex"
+                type="button"
+                disabled={isBusy}
+                onClick={() => void handleYandex()}
+              >
+                <span className="owner-yandex__mark" aria-hidden="true">Я</span>
+                {isBusy ? 'Переходим к Яндексу…' : 'Войти через Яндекс'}
               </button>
-            </form>
+              <Link className="ui-link" to="/owner">
+                Открыть отдельную страницу входа
+              </Link>
+              <details className="blog-editor-toolbar__fallback">
+                <summary>Вход по email и паролю</summary>
+                <form className="blog-editor-toolbar__login" onSubmit={signIn}>
+                  <label>
+                    Email
+                    <input
+                      type="email"
+                      autoComplete="username"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Пароль
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                  </label>
+                  <button className="blog-editor-toolbar__action blog-editor-toolbar__action--primary" type="submit" disabled={isBusy}>
+                    {isBusy ? 'Входим…' : 'Войти в кабинет'}
+                  </button>
+                </form>
+              </details>
+            </div>
           )}
 
           {!access.localMode && access.isAdmin && cloudReady && !cloudHasContent && (
