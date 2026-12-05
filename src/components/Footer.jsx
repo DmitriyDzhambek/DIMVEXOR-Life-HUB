@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import gameplayImage from '../assets/dimvexor-gameplay.png'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 import EditableText from './EditableText.jsx'
@@ -17,6 +18,10 @@ function Footer() {
         label="Текст нижнего баннера"
       />
       <span className="footer-arrows footer-arrows-right" aria-hidden="true">«««</span>
+      {/* Вход владельца. Права проверяет база: чужой аккаунт останется читателем. */}
+      <Link className="home-footer__owner" to="/owner" aria-label="Служебный вход владельца сайта">
+        Вход владельца
+      </Link>
     </footer>
   )
 }

@@ -1077,6 +1077,29 @@
   text-shadow: none;
 }
 
+/* Служебная ссылка входа владельца: маленькая, в углу баннера */
+
+.home-footer__owner {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+
+.home-footer__owner:hover {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* — Статистика — */
 
 .home-stats {
@@ -1467,6 +1490,11 @@
   .home-footer {
     padding: var(--space-4);
   }
+
+  .home-footer__owner {
+    font-size: 10px;
+  }
+
 
   .home-directions {
     grid-column: span 6;
