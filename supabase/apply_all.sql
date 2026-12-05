@@ -8,10 +8,13 @@
 -- Скрипт идемпотентен: повторный запуск не удаляет данные и не падает
 -- на уже созданных таблицах, политиках и функциях.
 --
--- После применения создайте владельца:
---   Authentication → Users → Add user (email + пароль),
---   затем выполните: insert into public.roadmap_admins (user_id)
---   select id from auth.users where email = 'ваш@email';
+-- После применения назначьте владельца сайта (email, с которым входите через Яндекс):
+--   insert into public.owner_allowlist (email, note)
+--   values ('you@yandex.ru', 'владелец сайта')
+--   on conflict (email) do nothing;
+--   select public.sync_owners_from_allowlist();
+--
+-- Дальше вход на /owner через Яндекс выдаст права автоматически.
 --
 -- ============================================================
 -- Файл: 202612040001_roadmap.sql
@@ -910,4 +913,106 @@ revoke all on function public.save_site_content(jsonb, integer) from public;
 revoke all on function public.submit_contact_submission(text, text, text, text) from public;
 grant execute on function public.save_site_content(jsonb, integer) to authenticated;
 grant execute on function public.submit_contact_submission(text, text, text, text) to anon, authenticated;
+
+-- ============================================================
+-- ВЛАДЕЛЕЦ САЙТА (202612040005_owner_access.sql)
+-- ============================================================
+-- Редактирование включает только владелец. Читатель может войти (в том
+-- числе через Яндекс), но остаётся читателем: видит сайт, голосует и
+-- предлагает идеи, а прав на правку контента у него нет.
+--
+-- Роль определяется не провайдером входа, а этой базой:
+--   public.owner_allowlist  — список email, которым разрешено стать владельцем;
+--   public.roadmap_admins   — фактический список владельцев (по user_id).
+--
+-- При первом входе пользователя с email из allowlist триггер автоматически
+-- добавляет его в roadmap_admins. Повторный вход ничего не дублирует.
+
+create table if not exists public.owner_allowlist (
+  email text primary key,
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+
+comment on table public.owner_allowlist is
+  'Email владельцев сайта. Строки добавляются вручную в SQL Editor; чтение закрыто.';
+
+alter table public.owner_allowlist enable row level security;
+
+drop policy if exists "Owners can read the owner allowlist" on public.owner_allowlist;
+create policy "Owners can read the owner allowlist"
+on public.owner_allowlist for select to authenticated
+using (public.is_roadmap_admin());
+
+/* Автоматическая выдача прав владельца при входе.
+   Срабатывает на создание пользователя и на смену email. */
+create or replace function public.grant_owner_from_allowlist()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  matched boolean;
+begin
+  if new.email is null then
+    return new;
+  end if;
+
+  select exists (
+    select 1 from public.owner_allowlist
+    where lower(email) = lower(new.email)
+  ) into matched;
+
+  if matched then
+    insert into public.roadmap_admins (user_id)
+    values (new.id)
+    on conflict (user_id) do nothing;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists grant_owner_from_allowlist on auth.users;
+create trigger grant_owner_from_allowlist
+after insert or update of email on auth.users
+for each row execute function public.grant_owner_from_allowlist();
+
+/* Приводит уже существующих пользователей к правам владельца.
+   Полезно, если вход через Яндекс случился до добавления email в allowlist. */
+create or replace function public.sync_owners_from_allowlist()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  inserted integer := 0;
+begin
+  with matched as (
+    select u.id
+    from auth.users u
+    join public.owner_allowlist a on lower(a.email) = lower(u.email)
+  ), added as (
+    insert into public.roadmap_admins (user_id)
+    select id from matched
+    on conflict (user_id) do nothing
+    returning 1
+  )
+  select count(*) into inserted from added;
+
+  return inserted;
+end;
+$$;
+
+revoke all on function public.sync_owners_from_allowlist() from public, anon, authenticated;
+revoke all on function public.grant_owner_from_allowlist() from public, anon, authenticated;
+
+-- После применения назначьте владельца (замените email на свой):
+--   insert into public.owner_allowlist (email, note)
+--   values ('you@yandex.ru', 'владелец сайта')
+--   on conflict (email) do nothing;
+--   select public.sync_owners_from_allowlist();
+
 
