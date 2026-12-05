@@ -70,12 +70,12 @@ function BlogEditorToolbar() {
     ? setupErrorMessage
     : cloudError
   const accessLabel = access.localMode
-    ? '✎ Редактор блога'
+    ? 'Редактор блога'
     : isEditing
-      ? '✎ Редактирование включено'
+      ? 'Редактирование включено'
       : access.isAdmin
-        ? '⚙ Кабинет владельца'
-        : '🔐 Вход владельца'
+        ? 'Кабинет владельца'
+        : 'Вход владельца'
 
   return (
     <div

@@ -6,3 +6,8 @@ dist/
 !.env.example
 .vercel
 .env*
+
+# Артефакты локальной проверки интерфейса и отладки
+output/
+debug.log
+*.log

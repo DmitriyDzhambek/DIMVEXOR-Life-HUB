@@ -10,6 +10,15 @@ import Ideas from './pages/Ideas.jsx'
 import ProjectDetails from './pages/ProjectDetails.jsx'
 import Roadmap from './pages/Roadmap.jsx'
 import Studio from './pages/Studio.jsx'
+
+/*
+ * Порядок важен: сначала токены и общий каркас,
+ * затем стили конкретных разделов, которые их уточняют.
+ */
+import './styles/tokens.css'
+import './styles/controls.css'
+import './styles/page.css'
+import './styles/site-header.css'
 import './App.css'
 import './styles/development.css'
 import './styles/editor.css'

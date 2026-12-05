@@ -5,6 +5,7 @@ import IdeaCard from '../components/ideas/IdeaCard.jsx'
 import IdeaFilters from '../components/ideas/IdeaFilters.jsx'
 import IdeaForm from '../components/ideas/IdeaForm.jsx'
 import IdeasAccessPanel from '../components/ideas/IdeasAccessPanel.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { ideaCategories } from '../components/ideas/IdeaStatus.jsx'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
@@ -257,11 +258,25 @@ function Ideas() {
   return (
     <DevelopmentShell>
       <main className="ideas-page">
-        <header className="ideas-header wood-panel">
-          <span className="development-kicker">DIMVEXOR LIFE • DEV HUB • 06</span>
-          <h1>Идеи сообщества</h1>
-          <p>Предлагайте улучшения, обсуждайте проекты и помогайте выбирать, что появится в разработке дальше.</p>
-        </header>
+        <PageHeader
+          kicker="DIMVEXOR LIFE • DEV HUB • 06"
+          title="Идеи сообщества"
+          intro="Предлагайте улучшения, обсуждайте проекты и помогайте выбирать, что появится в разработке дальше."
+          actions={
+            <button
+              className="roadmap-action roadmap-action--primary"
+              type="button"
+              disabled={!communityEnabled}
+              title={!communityEnabled ? 'Подключите Supabase, чтобы отправлять идеи и голоса безопасно.' : undefined}
+              onClick={() => {
+                setActionError('')
+                setFormDraft(null)
+              }}
+            >
+              + Предложить идею
+            </button>
+          }
+        />
 
         <IdeasAccessPanel access={access} />
 
@@ -270,19 +285,8 @@ function Ideas() {
             <strong>Как это работает</strong>
             <p>Новые предложения проходят модерацию. Голос засчитывается для текущей Supabase-учётной записи; повторно проголосовать можно только после отмены предыдущего голоса.</p>
           </div>
-          <button
-            className="roadmap-action roadmap-action--primary"
-            type="button"
-            disabled={!communityEnabled}
-            title={!communityEnabled ? 'Подключите Supabase, чтобы отправлять идеи и голоса безопасно.' : undefined}
-            onClick={() => {
-              setActionError('')
-              setFormDraft(null)
-            }}
-          >
-            + Предложить идею
-          </button>
         </section>
+
 
         {successMessage && <p className="roadmap-notice" role="status">{successMessage}</p>}
         {actionError && <p className="roadmap-notice roadmap-notice--error" role="alert">{actionError}</p>}

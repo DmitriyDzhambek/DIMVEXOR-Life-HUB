@@ -14,6 +14,28 @@ import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { loadImplementations } from '../services/implementationRepository.js'
 import { loadRoadmapData } from '../services/roadmapRepository.js'
 
+/* Иконки строки статуса: один штрих, один вес */
+const statIcons = {
+  stage: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m14.5 4.5 5 5-9 9H5.5v-5z" />
+      <path d="M12.5 6.5 17.5 11.5" />
+    </svg>
+  ),
+  progress: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  ),
+  date: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  ),
+}
+
 function formatUpdateDate(value) {
   if (!value) return 'Не указано'
   const date = new Date(value.includes('T') ? value : `${value}T12:00:00`)
@@ -44,22 +66,29 @@ function ProjectProfile({ tasks, latestPost }) {
     <section className="home-profile" aria-label="Статус проекта">
       <img className="home-profile__avatar" src={gameplayImage} alt="" />
       <div className="home-profile__identity">
-        <strong>SOLAR FARMER <span aria-label="проект DIMVEXOR LIFE">✓</span></strong>
+        <strong>
+          SOLAR FARMER
+          <span className="home-profile__verified" aria-label="проект DIMVEXOR LIFE">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+        </strong>
         <p>{content.header.brand} {content.header.life} · {content.header.tagline}</p>
       </div>
       <div className="home-profile__stat">
-        <span aria-hidden="true">⚒</span>
+        <span aria-hidden="true">{statIcons.stage}</span>
         <p><small>Этап разработки</small><strong>{currentTask?.title || currentDevice?.title || 'Не указан'}</strong></p>
       </div>
       <div className="home-profile__stat home-profile__stat--progress">
-        <span aria-hidden="true">◴</span>
+        <span aria-hidden="true">{statIcons.progress}</span>
         <p><small>Прогресс по задачам</small><strong>{progress === null ? 'Не указан' : `${progress}%`}</strong></p>
         {progress !== null && (
           <div className="home-profile__track" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
         )}
       </div>
       <div className="home-profile__stat home-profile__stat--date">
-        <span aria-hidden="true">▦</span>
+        <span aria-hidden="true">{statIcons.date}</span>
         <p><small>Последнее обновление</small><strong>{formatUpdateDate(latestPost?.publishedAt || latestPost?.createdAt)}</strong></p>
       </div>
       <div className="home-profile__project">
@@ -119,6 +148,8 @@ function Home() {
 
   return (
     <div className="modern-home" id="top">
+      <a className="skip-link" href="#main-content">Перейти к содержимому</a>
+
       <div className="site-bar">
         <Header />
         <HomeNavigation />
@@ -146,7 +177,7 @@ function Home() {
 
       <ProjectProfile tasks={dashboard.tasks} latestPost={latestPost} />
 
-      <main className="home-dashboard">
+      <main className="home-dashboard" id="main-content">
         <SolarMiner />
         <Roadmap tasks={dashboard.tasks} directions={directions} loading={dashboard.loading} error={dashboard.roadmapError} />
         <ProjectCards tasks={dashboard.tasks} directions={directions} />

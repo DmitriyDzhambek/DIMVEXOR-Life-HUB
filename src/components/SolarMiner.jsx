@@ -1,59 +1,23 @@
-import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gameplayImage from '../assets/dimvexor-gameplay.png'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 import EditableText from './EditableText.jsx'
 
+/**
+ * Главный блок проекта.
+ * Обложку здесь не меняют: посетитель только читает.
+ * Замена обложки — в кабинете владельца (/studio), вместе с остальным управлением.
+ */
 function SolarMiner() {
-  const {
-    content,
-    updateContent,
-    updateContentAndWait,
-    media,
-    isEditing,
-    access,
-    addSiteMedia,
-    removeSiteMedia,
-  } = useBlogEditor()
-  const [imageBusy, setImageBusy] = useState(false)
-  const [imageError, setImageError] = useState('')
-  const imageInput = useRef(null)
+  const { content, updateContent, media } = useBlogEditor()
   const revealRef = useScrollReveal()
   const heroImage = media[content.home.heroImage]?.url || gameplayImage
-  const canEditHero = access.localMode || isEditing
+
   const heroTitle = content.home.heroTitle || 'Создаём мир.'
   const heroSubtitle = content.home.heroSubtitle || 'Который становится реальностью.'
   const heroText = content.home.heroText || 'Следи за развитием DIMVEXOR LIFE, открывай новые возможности и наблюдай за созданием проекта.'
   const primaryLabel = content.home.heroPrimaryLabel || 'Исследовать проект'
-  const secondaryLabel = content.home.heroSecondaryLabel || 'Следить за разработкой'
-
-  async function handleImageChange(event) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-
-    setImageBusy(true)
-    setImageError('')
-    let uploadedId = ''
-    try {
-      uploadedId = await addSiteMedia(file)
-      if (!(await updateContentAndWait('home.heroImage', uploadedId))) {
-        await removeSiteMedia(uploadedId)
-        setImageError('Не удалось сохранить обложку.')
-        return
-      }
-      if (content.home.heroImage) await removeSiteMedia(content.home.heroImage)
-    } catch (error) {
-      setImageError(
-        uploadedId
-          ? `Изображение загружено, но его сохранение не подтверждено: ${error.message}`
-          : error.message || 'Не удалось загрузить обложку.',
-      )
-    } finally {
-      setImageBusy(false)
-    }
-  }
 
   return (
     <section ref={revealRef} className="home-hero reveal-on-scroll" aria-labelledby="home-hero-title">
@@ -92,7 +56,6 @@ function SolarMiner() {
         />
         <div className="home-hero__actions">
           <Link className="home-button home-button--primary" to="/development">
-            <span aria-hidden="true">🚀</span>
             <EditableText
               value={primaryLabel}
               onSave={(value) => updateContent('home.heroPrimaryLabel', value)}
@@ -100,32 +63,11 @@ function SolarMiner() {
             />
             <span aria-hidden="true">→</span>
           </Link>
-          <Link className="home-button home-button--dark" to="/roadmap">
-            <span aria-hidden="true">🔔</span>
-            <EditableText
-              value={secondaryLabel}
-              onSave={(value) => updateContent('home.heroSecondaryLabel', value)}
-              label="Текст второй кнопки"
-            />
+          <Link className="home-button home-button--quiet" to="/ideas">
+            Предложить идею
           </Link>
         </div>
       </div>
-      {canEditHero && (
-        <div className="home-hero__edit">
-          <input
-            ref={imageInput}
-            className="photo-file-input"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-            onChange={(event) => void handleImageChange(event)}
-            aria-label="Загрузить обложку главной страницы"
-          />
-          <button type="button" disabled={imageBusy} onClick={() => imageInput.current?.click()}>
-            {imageBusy ? 'Сохраняем…' : 'Изменить обложку'}
-          </button>
-          {imageError && <p role="alert">{imageError}</p>}
-        </div>
-      )}
     </section>
   )
 }

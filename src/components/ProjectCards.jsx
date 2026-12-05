@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import gameplayImage from '../assets/dimvexor-gameplay.png'
 import PhotoLightbox from './PhotoLightbox.jsx'
@@ -6,91 +6,20 @@ import EditableText from './EditableText.jsx'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 
+/**
+ * Лента фотографий проекта — только для чтения.
+ * Посетитель открывает снимок в лайтбоксе; загрузка и удаление живут
+ * в кабинете владельца (/studio), чтобы публичная страница не предлагала
+ * случайных действий.
+ */
 function VisualHistoryPanel() {
-  const {
-    content,
-    updateContent,
-    updateContentAndWait,
-    media,
-    access,
-    isEditing,
-    cloudStatus,
-    addSiteMedia,
-    removeSiteMedia,
-  } = useBlogEditor()
-  const inputRef = useRef(null)
-  const replaceGallery = useRef(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const { content, updateContent, media } = useBlogEditor()
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const photos = content.home.photos
-  const canManage = access.localMode || isEditing
   const revealRef = useScrollReveal()
   const galleryImages = photos
     .map((id) => ({ id, url: media[id]?.url, alt: media[id]?.name || 'Фото DIMVEXOR LIFE' }))
     .filter((image) => image.url)
-  const storageText = access.localMode
-    ? 'Фото доступны только в этом браузере.'
-    : cloudStatus === 'saved'
-      ? 'Фото синхронизируются с Supabase.'
-      : cloudStatus === 'error'
-        ? 'Облачное хранилище недоступно — загрузка не подтверждена.'
-        : 'Загрузка облачного хранилища…'
-
-  async function handleUpload(event) {
-    const files = Array.from(event.target.files || [])
-    event.target.value = ''
-    if (!files.length) return
-    if (!canManage) {
-      setError('Войдите как администратор и включите редактирование.')
-      return
-    }
-
-    setBusy(true)
-    setError('')
-    const added = []
-    try {
-      for (const file of files) added.push(await addSiteMedia(file))
-    } catch (uploadError) {
-      await Promise.all(added.map(removeSiteMedia))
-      setError(uploadError.message || 'Не удалось загрузить фотографии.')
-      setBusy(false)
-      return
-    }
-
-    const nextPhotos = replaceGallery.current ? added : [...photos, ...added]
-    try {
-      if (!(await updateContentAndWait('home.photos', nextPhotos))) {
-        await Promise.all(added.map(removeSiteMedia))
-        setError('Не удалось сохранить список фотографий.')
-        return
-      }
-
-      if (replaceGallery.current) {
-        const removed = await Promise.all(photos.map(removeSiteMedia))
-        if (removed.some((result) => !result)) {
-          setError('Фото сохранены, но некоторые старые файлы не удалось удалить.')
-        }
-      }
-    } catch (saveError) {
-      setError(`Фото загружены, но сохранение списка не подтверждено: ${saveError.message}`)
-    } finally {
-      replaceGallery.current = false
-      setBusy(false)
-    }
-  }
-
-  async function removePhoto(id) {
-    setError('')
-    setLightboxIndex(null)
-    try {
-      if (await updateContentAndWait('home.photos', photos.filter((photoId) => photoId !== id))) {
-        if (!(await removeSiteMedia(id))) setError('Фото убрано из списка, но файл не удалось удалить.')
-      }
-    } catch (saveError) {
-      setError(`Не удалось подтвердить удаление фотографии: ${saveError.message}`)
-    }
-  }
 
   return (
     <section ref={revealRef} className="home-history home-panel reveal-on-scroll" aria-labelledby="history-title">
@@ -129,9 +58,6 @@ function VisualHistoryPanel() {
               {photos.length > 4 && id === photos[0] && (
                 <span className="home-history__more">+{photos.length - 4}</span>
               )}
-              {canManage && (
-                <button className="home-history__remove" type="button" aria-label="Удалить фотографию" onClick={() => void removePhoto(id)}>×</button>
-              )}
             </figure>
           )
         }) : (
@@ -142,38 +68,6 @@ function VisualHistoryPanel() {
         )}
       </div>
 
-      {canManage && (
-        <>
-          <input
-            ref={inputRef}
-            id="photo-upload"
-            className="photo-file-input"
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-            onChange={(event) => void handleUpload(event)}
-            aria-label="Загрузить фотографии проекта"
-          />
-          <div className="home-history__actions">
-            <button type="button" disabled={busy} onClick={() => {
-              replaceGallery.current = false
-              inputRef.current?.click()
-            }}>
-              {busy ? 'Сохраняем…' : '+ Добавить фото'}
-            </button>
-            {photos.length > 0 && (
-              <button type="button" disabled={busy} onClick={() => {
-                replaceGallery.current = true
-                inputRef.current?.click()
-              }}>
-                Заменить галерею
-              </button>
-            )}
-          </div>
-        </>
-      )}
-      <p className={`home-history__storage is-${cloudStatus}`}>{storageText}</p>
-      {error && <p className="home-inline-error" role="alert">{error}</p>}
       {lightboxIndex !== null && galleryImages.length > 0 && (
         <PhotoLightbox
           images={galleryImages}
@@ -241,7 +135,7 @@ function CurrentProjectPanel({ tasks = [], directions = [] }) {
 }
 
 export function LatestPanel({ posts = [], loading = false, error = '' }) {
-  const { content, updateContent, media } = useBlogEditor()
+  const { content, updateContent, media, isEditing } = useBlogEditor()
   const revealRef = useScrollReveal()
   const latestPost = posts
     .filter((post) => post.status === 'published')
@@ -282,8 +176,12 @@ export function LatestPanel({ posts = [], loading = false, error = '' }) {
           </span>
         </Link>
       ) : (
-        <p className="home-latest__empty" role={error ? 'alert' : 'status'}>
-          {loading ? 'Загружаем обновления…' : error ? `Журнал обновлений недоступен: ${error}` : 'Опубликованные обновления появятся здесь.'}
+        <p className="home-latest__empty" role="status">
+          {loading
+            ? 'Загружаем обновления…'
+            : isEditing && error
+              ? `Журнал обновлений недоступен: ${error}`
+              : 'Опубликованные обновления появятся здесь.'}
         </p>
       )}
     </section>
@@ -291,7 +189,7 @@ export function LatestPanel({ posts = [], loading = false, error = '' }) {
 }
 
 export function HomeStats({ implementations = [], implementationsError = '' }) {
-  const { content } = useBlogEditor()
+  const { content, isEditing } = useBlogEditor()
   const revealRef = useScrollReveal()
   const directions = content.directions || []
   const deviceCount = directions.reduce((total, direction) => total + (direction.devices?.length || 0), 0)
@@ -300,9 +198,34 @@ export function HomeStats({ implementations = [], implementationsError = '' }) {
   ), 0)
   const publishedImplementationCount = implementations.filter((record) => record.visibility === 'published').length
   const stats = [
-    { icon: '☀', value: directions.length, label: 'Направлений' },
-    { icon: '⚙', value: publishedImplementationCount, label: 'Опубликованных результатов' },
-    { icon: '✓', value: completedCount, label: 'Устройств реализовано' },
+    {
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" />
+        </svg>
+      ),
+      value: directions.length,
+      label: 'Направлений',
+    },
+    {
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3v18M4.5 7.5 12 12l7.5-4.5M4.5 16.5 12 12l7.5 4.5" />
+        </svg>
+      ),
+      value: publishedImplementationCount,
+      label: 'Опубликованных результатов',
+    },
+    {
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5 12.5 4.5 4.5L19 7.5" />
+        </svg>
+      ),
+      value: completedCount,
+      label: 'Устройств реализовано',
+    },
   ]
 
   return (
@@ -314,7 +237,7 @@ export function HomeStats({ implementations = [], implementationsError = '' }) {
           <small>{stat.label}</small>
         </article>
       ))}
-      {implementationsError && (
+      {implementationsError && isEditing && (
         <p className="home-stats__error" role="alert">Не удалось загрузить журнал реализаций: {implementationsError}</p>
       )}
       <span className="home-stats__catalog-count">{deviceCount} устройств описано в каталоге</span>

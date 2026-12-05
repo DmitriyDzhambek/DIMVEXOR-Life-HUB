@@ -1,0 +1,176 @@
+/*
+ * Единый каркас раздела.
+ *
+ * Все вкладки используют один и тот же ритм:
+ *   верхний отступ → спокойный заголовок → воздух → контент.
+ * Никаких «деревянных» рамок и тяжёлых теней: разделы отличаются
+ * содержанием, а не оформлением.
+ */
+
+.section-shell {
+  display: grid;
+  width: min(1240px, 100%);
+  gap: var(--space-6);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  color: var(--ink);
+}
+
+/* Заголовок раздела: метка → заголовок → один вводный абзац */
+
+.section-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.section-hero__body {
+  display: grid;
+  min-width: 0;
+  max-width: 62ch;
+  gap: var(--space-3);
+}
+
+.section-hero__kicker {
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section-hero__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.section-hero__intro {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.65;
+}
+
+.section-hero__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Ритмичные блоки внутри раздела */
+
+.section-block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.section-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.section-block__head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.section-block__head p {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.section-block__label {
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section-block__count {
+  flex: 0 0 auto;
+  color: var(--ink-faint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Поверхность: единственный тип карточки на сайте */
+
+.surface {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface--sunken {
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+
+.surface--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Строка-подпись под разделом */
+
+.section-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+/* Мобильная адаптация: тот же порядок, меньше воздуха */
+
+@media (max-width: 720px) {
+  .section-shell {
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+
+  .section-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section-hero__actions {
+    width: 100%;
+  }
+
+  .section-hero__actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .surface {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+}

@@ -4,6 +4,7 @@ import DevelopmentShell from '../components/DevelopmentShell.jsx'
 import EditableText from '../components/EditableText.jsx'
 import ProjectCard from '../components/ProjectCard.jsx'
 import DirectionCard from '../components/directions/DirectionCard.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { directionStatuses } from '../data/solarFarmerDirections.js'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { confirmTelegramAction } from '../lib/telegramWebApp.js'
@@ -66,28 +67,34 @@ function Development() {
   return (
     <DevelopmentShell>
       <main className="development-page">
-        <header className="development-header wood-panel">
-          <EditableText
-            as="span"
-            className="development-kicker"
-            value={content.development.kicker}
-            onSave={(value) => updateContent('development.kicker', value)}
-            label="Подпись раздела разработки"
-          />
-          <EditableText
-            as="h1"
-            value={content.development.title}
-            onSave={(value) => updateContent('development.title', value)}
-            label="Название раздела разработки"
-          />
-          <EditableText
-            as="p"
-            value={content.development.intro}
-            onSave={(value) => updateContent('development.intro', value)}
-            label="Описание раздела разработки"
-            multiline
-          />
-        </header>
+        <PageHeader
+          kicker={
+            <EditableText
+              as="span"
+              value={content.development.kicker}
+              onSave={(value) => updateContent('development.kicker', value)}
+              label="Подпись раздела разработки"
+            />
+          }
+          title={
+            <EditableText
+              as="span"
+              value={content.development.title}
+              onSave={(value) => updateContent('development.title', value)}
+              label="Название раздела разработки"
+            />
+          }
+          intro={
+            <EditableText
+              as="span"
+              value={content.development.intro}
+              onSave={(value) => updateContent('development.intro', value)}
+              label="Описание раздела разработки"
+              multiline
+            />
+          }
+        />
+
 
         <section className="directions-catalog" aria-labelledby="directions-title">
           <div className="directions-catalog__heading">

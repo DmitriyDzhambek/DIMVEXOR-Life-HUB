@@ -4,6 +4,7 @@ import DevelopmentShell from '../components/DevelopmentShell.jsx'
 import ContactAccessPanel from '../components/contact/ContactAccessPanel.jsx'
 import ContactForm from '../components/contact/ContactForm.jsx'
 import ContactInbox from '../components/contact/ContactInbox.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
 import {
@@ -90,11 +91,12 @@ function Contact() {
   return (
     <DevelopmentShell>
       <main className="contact-page">
-        <header className="contact-header wood-panel">
-          <span className="development-kicker">DIMVEXOR LIFE • DEV HUB • 07</span>
-          <h1>Связаться с нами</h1>
-          <p>Напишите сообщение о проекте, идее или сотрудничестве. Обращения приходят владельцу блога и видны только ему.</p>
-        </header>
+        <PageHeader
+          kicker="DIMVEXOR LIFE • DEV HUB • 07"
+          title="Связаться с нами"
+          intro="Напишите сообщение о проекте, идее или сотрудничестве. Обращения приходят владельцу блога и видны только ему."
+        />
+
 
         <ContactAccessPanel access={access} />
 
@@ -102,7 +104,7 @@ function Contact() {
         {actionError && <p className="roadmap-notice roadmap-notice--error" role="alert">{actionError}</p>}
         {loadError && <p className="roadmap-notice roadmap-notice--error" role="alert">{loadError}</p>}
 
-        <div className="contact-grid">
+        <div className={`contact-grid${canModerate ? '' : ' contact-grid--single'}`}>
           {contactEnabled
             ? <ContactForm busy={busy} error={actionError} onSubmit={handleFormSubmit} />
             : (

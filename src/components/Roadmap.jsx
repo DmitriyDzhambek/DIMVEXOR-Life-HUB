@@ -4,7 +4,7 @@ import { directionStatuses } from '../data/solarFarmerDirections.js'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 
 function Roadmap({ tasks = [], directions = [], loading = false, error = '' }) {
-  const { content } = useBlogEditor()
+  const { content, isEditing } = useBlogEditor()
   const revealRef = useScrollReveal()
   const roadmapItems = tasks
     .filter((task) => task.status === 'planned' || task.status === 'in_progress')
@@ -63,7 +63,7 @@ function Roadmap({ tasks = [], directions = [], loading = false, error = '' }) {
           )
         })}
       </ol>
-      {error && <p className="home-inline-error" role="alert">Не удалось загрузить задачи дорожной карты: {error}</p>}
+      {error && isEditing && <p className="home-inline-error" role="alert">Не удалось загрузить задачи дорожной карты: {error}</p>}
       <Link className="home-roadmap-manage" to="/roadmap">Открыть задачи и публикации</Link>
     </section>
   )

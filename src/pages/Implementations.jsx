@@ -6,6 +6,7 @@ import ImplementationCard from '../components/ImplementationCard.jsx'
 import ImplementationFilters from '../components/ImplementationFilters.jsx'
 import ImplementationForm from '../components/ImplementationForm.jsx'
 import ImplementationStatus from '../components/ImplementationStatus.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import useImplementationAccess from '../hooks/useImplementationAccess.js'
 import { useBlogEditor } from '../context/BlogEditorContext.jsx'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
@@ -351,11 +352,12 @@ function Implementations() {
   return (
     <DevelopmentShell>
       <main className="implementation-page">
-        <header className="implementation-header wood-panel">
-          <span className="development-kicker">DIMVEXOR LIFE • DEV HUB • 04</span>
-          <h1>Реализация</h1>
-          <p>Публичный журнал созданных функций, модулей, исправлений и проверенных результатов.</p>
-        </header>
+        <PageHeader
+          kicker="DIMVEXOR LIFE • DEV HUB • 04"
+          title="Реализация"
+          intro="Публичный журнал созданных функций, модулей, исправлений и проверенных результатов."
+        />
+
 
         <ImplementationAccessPanel
           localMode={access.localMode}

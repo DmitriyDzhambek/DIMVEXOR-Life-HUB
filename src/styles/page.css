@@ -1,0 +1,97 @@
+/*
+ * Общая рамка страниц разделов.
+ *
+ * Все публичные разделы получают один контейнер и один вертикальный ритм.
+ * Конкретные стили разделов только уточняют сетки — они больше не задают
+ * собственные отступы, рамки и фон.
+ */
+
+.development-page,
+.roadmap-page,
+.implementation-page,
+.ideas-page,
+.contact-page,
+.studio-page,
+.direction-details {
+  display: grid;
+  width: min(1240px, 100%);
+  gap: var(--space-6);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  color: var(--ink);
+}
+
+/* Заголовки разделов больше не рисуют собственные «деревянные» плашки */
+
+.development-page > .section-hero,
+.roadmap-page > .section-hero,
+.implementation-page > .section-hero,
+.ideas-page > .section-hero,
+.contact-page > .section-hero,
+.studio-page > .section-hero {
+  margin-bottom: 0;
+}
+
+/* Ссылки «назад» и «далее» в конце раздела */
+
+.development-page > .development-home-link,
+.ideas-page__links,
+.implementation-page__links,
+.contact-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+/* Общая ссылка-кнопка «назад» */
+
+.project-back-link,
+.direction-back,
+.development-home-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 150ms var(--ease-out);
+}
+
+.project-back-link:hover,
+.direction-back:hover,
+.development-home-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Мобильный ритм */
+
+@media (max-width: 720px) {
+  .development-page,
+  .roadmap-page,
+  .implementation-page,
+  .ideas-page,
+  .contact-page,
+  .studio-page,
+  .direction-details {
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+
+  .ideas-page__links > *,
+  .implementation-page__links > *,
+  .contact-page__links > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

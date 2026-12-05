@@ -1,0 +1,129 @@
+/*
+ * DIMVEXOR LIFE — единый визуальный язык.
+ *
+ * Один спокойный набор токенов на весь сайт: тёплая бумажная основа,
+ * почти чёрные чернила, единственный акцент и тонкие линии вместо рамок.
+ * Задача — чтобы главная и все разделы читались как одна книга,
+ * а не как разные приложения.
+ */
+
+:root {
+  /* Основа: тёплая бумага, без оранжевого перенасыщения */
+  --canvas: #f3efe8;
+  --canvas-deep: #eae4da;
+  --surface: #fffdfa;
+  --surface-sunken: #faf7f2;
+
+  /* Чернила: почти чёрный + приглушённые уровни */
+  --ink: #1d1d1f;
+  --ink-soft: #43413e;
+  --ink-muted: #6e6b66;
+  --ink-faint: #9a958d;
+
+  /* Линии: вместо тяжёлых рамок */
+  --hairline: rgba(29, 29, 31, 0.09);
+  --hairline-strong: rgba(29, 29, 31, 0.16);
+
+  /* Единственный акцент — сдержанный синий */
+  --accent: #0a6ed1;
+  --accent-hover: #085bb0;
+  --accent-soft: #e8f1fc;
+  --accent-ink: #0a4f96;
+
+  /* Семантика статусов — пастель, не неон */
+  --ok-bg: #e9f2ea;
+  --ok-ink: #2f6b3c;
+  --warn-bg: #fbf2dd;
+  --warn-ink: #8a6417;
+  --stop-bg: #fbeae7;
+  --stop-ink: #98352a;
+  --info-bg: #e7f2f7;
+  --info-ink: #1c6178;
+
+  /* Радиусы: контейнер мягче, элементы строже */
+  --radius-xl: 20px;
+  --radius-lg: 16px;
+  --radius-md: 11px;
+  --radius-sm: 8px;
+
+  /* Тени: почти незаметные, тёплые, без «чёрного по низу» */
+  --shadow-soft: 0 1px 2px rgba(48, 40, 30, 0.04), 0 8px 24px rgba(48, 40, 30, 0.05);
+  --shadow-lift: 0 2px 4px rgba(48, 40, 30, 0.05), 0 14px 34px rgba(48, 40, 30, 0.08);
+
+  /* Типографика */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+
+  /* Ритм */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --measure: 66ch;
+
+  /* Единственная кривая движения на сайте */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Базовый слой страницы.
+ * Фон держим тёплым и ровным: никаких повторяющихся полос «дерева»,
+ * которые соревнуются с текстом за внимание.
+ */
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Заголовки: плотный трекинг и вес 600–700 вместо кричащего 900 */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Цифры в таблицах и статистике — табличные, чтобы не «плясали» */
+time,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+/* Видимый, но спокойный фокус */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

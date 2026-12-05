@@ -35,7 +35,7 @@ export const defaultSiteContent = {
     heroSubtitle: 'Который становится реальностью.',
     heroText: 'Разрабатываю SOLAR FARMER — технологический мод для Minecraft. Здесь собраны устройства, испытания и история создания.',
     heroPrimaryLabel: 'Исследовать проект',
-    heroSecondaryLabel: 'Следить за разработкой',
+
     heroImage: '',
     photoTitle: 'Фотографии проекта',
     photoPrompt: 'Добавьте фото проекта',

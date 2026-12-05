@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import DevelopmentShell from '../components/DevelopmentShell.jsx'
 import DirectionStatus from '../components/directions/DirectionStatus.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { isSupabaseConfigured, supabase, supabaseConfigError } from '../lib/supabaseClient.js'
 import { confirmTelegramAction } from '../lib/telegramWebApp.js'
 import {
@@ -270,8 +271,6 @@ function Roadmap() {
   const [session, setSession] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured)
-  const [adminEmail, setAdminEmail] = useState('')
-  const [adminPassword, setAdminPassword] = useState('')
   const [taskDraft, setTaskDraft] = useState(null)
   const [postDraft, setPostDraft] = useState(null)
   const [pendingLocalMediaIds, setPendingLocalMediaIds] = useState([])
@@ -456,21 +455,6 @@ function Roadmap() {
       ]),
     }))
     .filter(({ items }) => items.length)
-  async function handleSignIn(event) {
-    event.preventDefault()
-    if (!supabase) return
-    setBusy(true)
-    setActionError('')
-    try {
-      const { error } = await supabase.auth.signInWithPassword({ email: adminEmail, password: adminPassword })
-      if (error) throw error
-      setAdminPassword('')
-    } catch (error) {
-      setActionError(`Не удалось войти: ${error.message}`)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   async function handleSignOut() {
     if (!supabase) return
@@ -916,34 +900,22 @@ function Roadmap() {
   return (
     <DevelopmentShell>
       <main className="roadmap-page">
-        <header className="roadmap-page__header wood-panel">
-          <span>DIMVEXOR LIFE • DEV HUB</span>
-          <h1>03. Дорожная карта</h1>
-          <p>Планы, текущие задачи и публикации о ходе разработки.</p>
-        </header>
+        <PageHeader
+          kicker="DIMVEXOR LIFE • DEV HUB • 03"
+          title="Дорожная карта"
+          intro="Планы, текущие задачи и публикации о ходе разработки."
+        />
 
-        {isSupabaseConfigured && (
-          <section className="roadmap-auth wood-panel" aria-label="Доступ администратора">
-            {session ? (
-              <div className="roadmap-auth__signed-in">
-                <p>
-                  {isAdmin ? 'Вы вошли как администратор' : 'Вы вошли, но аккаунт не добавлен в список администраторов'}
-                  <strong>{session.user.email}</strong>
-                </p>
-                <button className="roadmap-action" type="button" disabled={busy} onClick={handleSignOut}>Выйти</button>
-              </div>
-            ) : (
-              <form className="roadmap-auth__form" onSubmit={handleSignIn}>
-                <label>Email администратора
-                  <input type="email" autoComplete="username" required value={adminEmail} onChange={(event) => setAdminEmail(event.target.value)} />
-                </label>
-                <label>Пароль
-                  <input type="password" autoComplete="current-password" required value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} />
-                </label>
-                <button className="roadmap-action roadmap-action--primary" type="submit" disabled={busy}>Войти</button>
-                <small>Администраторские аккаунты создаются через Supabase Authentication.</small>
-              </form>
-            )}
+
+        {isSupabaseConfigured && isAdmin && (
+          <section className="roadmap-auth surface" aria-label="Доступ администратора">
+            <div className="roadmap-auth__signed-in">
+              <p>
+                Вы вошли как администратор
+                <strong>{session.user.email}</strong>
+              </p>
+              <button className="roadmap-action" type="button" disabled={busy} onClick={handleSignOut}>Выйти</button>
+            </div>
           </section>
         )}
 
